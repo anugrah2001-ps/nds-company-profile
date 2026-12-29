@@ -62,12 +62,16 @@
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a href="#" class="nav-link">
+                    @php $unread = \App\Models\Inquiry::where('is_read', false)->count(); @endphp
+                    <a href="{{ route('admin.inquiries.index') }}" class="nav-link d-flex align-items-center {{ request()->routeIs('admin.inquiries.*') ? 'active' : '' }}">
                         <i class="bi bi-envelope-paper me-2"></i> Kotak Masuk (Inquiries)
+                        @if ($unread > 0)
+                            <span class="badge bg-danger rounded-pill ms-auto">{{ $unread }}</span>
+                        @endif
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a href="#" class="nav-link">
+                    <a href="{{ route('admin.settings.edit') }}" class="nav-link {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}">
                         <i class="bi bi-gear me-2"></i> Pengaturan Situs
                     </a>
                 </li>
