@@ -47,13 +47,18 @@
                     <small class="text-uppercase text-secondary px-2" style="font-size: 0.72rem;">Manajemen Konten</small>
                 </li>
                 <li class="nav-item mt-1">
-                    <a href="#" class="nav-link">
+                    <a href="{{ route('admin.services.index') }}" class="nav-link {{ request()->routeIs('admin.services.*') ? 'active' : '' }}">
                         <i class="bi bi-grid-1x2 me-2"></i> Layanan (Services)
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a href="#" class="nav-link">
+                    <a href="{{ route('admin.portfolios.index') }}" class="nav-link {{ request()->routeIs('admin.portfolios.*') ? 'active' : '' }}">
                         <i class="bi bi-briefcase me-2"></i> Portofolio Proyek
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ route('admin.categories.index') }}" class="nav-link {{ request()->routeIs('admin.categories.*') ? 'active' : '' }}">
+                        <i class="bi bi-tags me-2"></i> Kategori Solusi
                     </a>
                 </li>
                 <li class="nav-item">
@@ -66,12 +71,12 @@
                         <i class="bi bi-gear me-2"></i> Pengaturan Situs
                     </a>
                 </li>
-            </ul>
                 <li class="nav-item">
-        <a href="{{ route('admin.profile') }}" class="nav-link {{ request()->routeIs('admin.profile') ? 'active' : '' }}">
-            <i class="bi bi-person-gear me-2"></i> Profil Admin
-        </a>
-    </li>
+                    <a href="{{ route('admin.profile') }}" class="nav-link {{ request()->routeIs('admin.profile') ? 'active' : '' }}">
+                        <i class="bi bi-person-gear me-2"></i> Profil Admin
+                    </a>
+                </li>
+            </ul>
 
             <hr class="border-secondary">
             <div class="px-2 small text-secondary">
@@ -103,6 +108,13 @@
                 @if (session('success'))
                     <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
                         <i class="bi bi-check-circle-fill me-2"></i>{{ session('success') }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                @endif
+
+                @if (session('error'))
+                    <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ session('error') }}
                         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                     </div>
                 @endif

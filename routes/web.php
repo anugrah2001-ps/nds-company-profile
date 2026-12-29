@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Admin\PortfolioController as AdminPortfolioController;
+use App\Http\Controllers\Admin\ServiceController as AdminServiceController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InquiryController;
@@ -38,4 +41,9 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::get('/profile', [DashboardController::class, 'editProfile'])->name('profile');
     Route::post('/profile/password', [DashboardController::class, 'updatePassword'])->name('profile.password');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::resource('categories', AdminCategoryController::class)->except(['show', 'create', 'edit']);
+
+    // Resource Routes untuk CRUD Layanan & Portofolio (tanpa method show)
+    Route::resource('services', AdminServiceController::class)->except(['show']);
+    Route::resource('portfolios', AdminPortfolioController::class)->except(['show']);
 });
