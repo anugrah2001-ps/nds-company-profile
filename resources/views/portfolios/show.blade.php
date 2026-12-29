@@ -23,12 +23,21 @@
             <div class="row g-5">
                 <!-- Kolom Kiri: Deskripsi & Visual Proyek -->
                 <div class="col-lg-8">
-                    <div class="bg-secondary bg-opacity-10 rounded-4 border d-flex align-items-center justify-content-center mb-4" style="height: 340px;">
-                        <div class="text-center text-secondary">
-                            <i class="bi bi-display display-1"></i>
-                            <p class="small mt-2 mb-0">Preview Gambar: {{ $portfolio->image ?? 'Belum ada gambar' }}</p>
+                    @if ($portfolio->thumbnail)
+                        <div class="mb-4">
+                            <img src="{{ asset('storage/' . $portfolio->thumbnail) }}"
+                                 alt="{{ $portfolio->title }}"
+                                 class="img-fluid rounded-4 border w-100 object-fit-cover"
+                                 style="max-height: 450px;">
                         </div>
-                    </div>
+                    @else
+                        <div class="bg-secondary bg-opacity-10 rounded-4 border d-flex align-items-center justify-content-center mb-4" style="height: 340px;">
+                            <div class="text-center text-secondary">
+                                <i class="bi bi-display display-1"></i>
+                                <p class="small mt-2 mb-0">Preview Gambar: Belum ada gambar</p>
+                            </div>
+                        </div>
+                    @endif
                     <h4 class="fw-bold mb-3">Deskripsi & Spesifikasi Implementasi</h4>
                     <p class="text-secondary lh-lg" style="white-space: pre-line;">
                         {{ $portfolio->description }}

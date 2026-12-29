@@ -11,9 +11,9 @@ class Portfolio extends Model
     use HasFactory;
 
     protected $fillable = [
-        'category_id', 'title', 'slug', 'client_name', 
-        'image', 'description', 'project_date', 'status',
-        'project_url','is_featured',
+    'category_id', 'title', 'slug', 'client_name',
+    'thumbnail', 'description', 'project_date', 'status',
+    'project_url', 'is_featured',
     ];
 
     protected $casts = [

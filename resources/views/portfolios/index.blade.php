@@ -52,9 +52,16 @@
                 @forelse ($portfolios as $item)
                     <div class="col-md-6 col-lg-4">
                         <div class="card h-100 rounded-4 overflow-hidden portfolio-card shadow-sm">
-                            <div class="bg-light d-flex align-items-center justify-content-center border-bottom" style="height: 190px;">
-                                <i class="bi bi-window-desktop display-4 text-primary opacity-50"></i>
-                            </div>
+                            @if ($item->thumbnail)
+                                <img src="{{ asset('storage/' . $item->thumbnail) }}"
+                                     alt="{{ $item->title }}"
+                                     class="card-img-top object-fit-cover border-bottom"
+                                     style="height: 190px;">
+                            @else
+                                <div class="bg-light d-flex align-items-center justify-content-center border-bottom" style="height: 190px;">
+                                    <i class="bi bi-window-desktop display-4 text-primary opacity-50"></i>
+                                </div>
+                            @endif
                             <div class="card-body p-4 d-flex flex-column">
                                 <div class="mb-2">
                                     <span class="badge bg-primary-subtle text-primary">{{ $item->category->name }}</span>

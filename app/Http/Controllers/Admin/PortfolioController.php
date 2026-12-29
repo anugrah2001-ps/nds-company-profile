@@ -7,98 +7,101 @@ use App\Models\Category;
 use App\Models\Portfolio;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class PortfolioController extends Controller
 {
-    /**
-     * Menampilkan daftar portofolio beserta relasi kategori dengan paginasi
-     */
     public function index(): View
     {
-        $portfolios = Portfolio::with('category')->latest('project_date')->paginate(10);
+        $portfolios = Portfolio::with('category')->latest()->paginate(8);
 
         return view('admin.portfolios.index', compact('portfolios'));
     }
 
-    /**
-     * Menampilkan form tambah portofolio baru beserta daftar kategori
-     */
     public function create(): View
     {
-        $categories = Category::orderBy('name', 'asc')->get();
+        $categories = Category::orderBy('name')->get();
 
         return view('admin.portfolios.create', compact('categories'));
     }
 
-    /**
-     * Menyimpan portofolio baru ke database
-     */
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'category_id'  => ['required', 'exists:categories,id'],
-            'title'        => ['required', 'string', 'max:200', 'unique:portfolios,title'],
-            'client_name'  => ['nullable', 'string', 'max:150'],
-            'project_date' => ['nullable', 'date'],
-            'project_url'  => ['nullable', 'url', 'max:255'],
-            'status'       => ['required', 'in:draft,published'],
+            'title'        => ['required', 'string', 'max:150'],
+            'client_name'  => ['required', 'string', 'max:120'],
+            'project_date' => ['required', 'date'],
             'description'  => ['required', 'string'],
+            'project_url'  => ['nullable', 'url', 'max:255'],
+            'thumbnail'    => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'is_featured'  => ['nullable', 'boolean'],
         ]);
 
-        $validated['slug'] = Str::slug($validated['title']);
+        // Generate slug SEO unik
+        $validated['slug'] = Str::slug($validated['title']) . '-' . Str::lower(Str::random(4));
         $validated['is_featured'] = $request->boolean('is_featured');
+
+        // Proses upload gambar jika ada file yang dikirim
+        if ($request->hasFile('thumbnail')) {
+            $validated['thumbnail'] = $request->file('thumbnail')->store('portfolios', 'public');
+        }
 
         Portfolio::create($validated);
 
         return redirect()->route('admin.portfolios.index')
-            ->with('success', 'Proyek portofolio "' . $validated['title'] . '" berhasil disimpan!');
+            ->with('success', 'Proyek portofolio "' . $validated['title'] . '" berhasil ditambahkan!');
     }
 
-    /**
-     * Menampilkan form edit portofolio (Route Model Binding)
-     */
     public function edit(Portfolio $portfolio): View
     {
-        $categories = Category::orderBy('name', 'asc')->get();
+        $categories = Category::orderBy('name')->get();
 
         return view('admin.portfolios.edit', compact('portfolio', 'categories'));
     }
 
-    /**
-     * Memperbarui data portofolio di database
-     */
     public function update(Request $request, Portfolio $portfolio): RedirectResponse
     {
         $validated = $request->validate([
             'category_id'  => ['required', 'exists:categories,id'],
-            'title'        => ['required', 'string', 'max:200', 'unique:portfolios,title,' . $portfolio->id],
-            'client_name'  => ['nullable', 'string', 'max:150'],
-            'project_date' => ['nullable', 'date'],
-            'project_url'  => ['nullable', 'url', 'max:255'],
-            'status'       => ['required', 'in:draft,published'],
+            'title'        => ['required', 'string', 'max:150'],
+            'client_name'  => ['required', 'string', 'max:120'],
+            'project_date' => ['required', 'date'],
             'description'  => ['required', 'string'],
+            'project_url'  => ['nullable', 'url', 'max:255'],
+            'thumbnail'    => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'is_featured'  => ['nullable', 'boolean'],
         ]);
 
-        $validated['slug'] = Str::slug($validated['title']);
         $validated['is_featured'] = $request->boolean('is_featured');
+
+        // Jika Admin mengunggah gambar baru, hapus gambar lama dari storage
+        if ($request->hasFile('thumbnail')) {
+            if ($portfolio->thumbnail && Storage::disk('public')->exists($portfolio->thumbnail)) {
+                Storage::disk('public')->delete($portfolio->thumbnail);
+            }
+            $validated['thumbnail'] = $request->file('thumbnail')->store('portfolios', 'public');
+        }
 
         $portfolio->update($validated);
 
         return redirect()->route('admin.portfolios.index')
-            ->with('success', 'Proyek "' . $portfolio->title . '" berhasil diperbarui!');
+            ->with('success', 'Proyek portofolio "' . $portfolio->title . '" berhasil diperbarui!');
     }
 
-    /**
-     * Menghapus data portofolio dari database
-     */
     public function destroy(Portfolio $portfolio): RedirectResponse
     {
+        // Hapus file fisik thumbnail dari server sebelum menghapus record database
+        if ($portfolio->thumbnail && Storage::disk('public')->exists($portfolio->thumbnail)) {
+            Storage::disk('public')->delete($portfolio->thumbnail);
+        }
+
         $title = $portfolio->title;
         $portfolio->delete();
 
         return redirect()->route('admin.portfolios.index')
-            ->with('success', 'Portofolio "' . $title . '" telah dihapus dari sistem.');
+            ->with('success', 'Proyek "' . $title . '" dan file gambarnya berhasil dihapus.');
     }
 }
