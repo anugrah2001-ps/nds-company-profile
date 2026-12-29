@@ -28,6 +28,13 @@
                         <i class="bi bi-send-fill me-1"></i> Hubungi Kami
                     </a>
                 </li>
+                @auth
+                    <li class="nav-item ms-lg-2">
+                        <a class="btn btn-warning btn-sm fw-bold rounded-pill px-3" href="{{ route('admin.dashboard') }}">
+                            <i class="bi bi-speedometer2 me-1"></i> Panel Admin
+                        </a>
+                    </li>
+                @endauth
             </ul>
         </div>
     </div>

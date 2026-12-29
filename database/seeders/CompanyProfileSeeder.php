@@ -7,13 +7,24 @@ use App\Models\CompanySetting;
 use App\Models\Inquiry;
 use App\Models\Portfolio;
 use App\Models\Service;
+use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 class CompanyProfileSeeder extends Seeder
 {
     public function run(): void
     {
+        // 0. Seed Akun Administrator Default NDS
+        User::updateOrCreate(
+            ['email' => 'admin@nusantaradigital.co.id'],
+            [
+                'name'     => 'Super Admin NDS',
+                'password' => Hash::make('AdminNDS2026!'),
+            ]
+        );
+
         // 1. Seed Pengaturan Profil Perusahaan
         $settings = [
             'company_name'    => 'Nusantara Digital Solution',
